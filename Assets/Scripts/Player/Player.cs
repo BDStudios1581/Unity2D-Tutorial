@@ -1,0 +1,257 @@
+using UnityEngine;
+using UnityEngine.Scripting.APIUpdating;
+using DG.Tweening;
+using System.Security.Cryptography;
+using System;
+using System.Collections;
+
+public class Player : MonoBehaviour
+{
+    [Header("Movement")]
+    [SerializeField] private float moveSpeed = 7.5f;
+
+    [Header("Jump")]
+    [SerializeField] private float jumpForce = 5f;
+    [SerializeField] private float jumpTime = 0.5f;
+
+    [Header("TurnCheck")]
+    [SerializeField] private GameObject lLeg;
+    [SerializeField] private GameObject rLeg;
+
+    [Header("Ground Check")]
+    [SerializeField] private float extraHeight = 0.25f;
+    [SerializeField] private LayerMask whatIsGround;
+
+    [HideInInspector] public bool isFacingRight;
+
+    private Rigidbody2D rb;
+    private Collider2D coll;
+    private Animator anim;
+
+    //NEW 
+    //Input
+    private float _moveInput;
+    private bool _jumpPressed;
+    private bool _jumpReleased;
+
+    private bool isJumping;
+    private bool isFalling;
+    private float jumpTimeCounter;
+
+    private RaycastHit2D groundHit;
+
+    private Coroutine resetTriggerCoroutine;
+
+ 
+
+    private void Start()
+    {
+        rb = GetComponent<Rigidbody2D>();
+        anim = GetComponent<Animator>();
+        coll = GetComponent<Collider2D>();
+
+        StartDirectionCheck();
+
+        // Time.timeScale = 0.3f;
+    }
+
+    private void Update()
+    {
+        Move();
+        Jump();
+
+
+        if (InputManager.JumpWasPressed) _jumpPressed = true;
+        if (InputManager.JumpWasReleased) _jumpReleased = true;
+    }
+
+    private void FixedUpdate()
+    {
+        //reset Input bools
+        _jumpPressed = false;
+        _jumpReleased = false;
+    }
+
+    #region Movement Function
+    private void Move()
+    {
+        //NEW
+        _moveInput = InputManager.Movement.x;
+
+        if (_moveInput >0 || _moveInput <0)
+        {
+            anim.SetBool("IsWalking", true);
+            TurnCheck();
+        }
+        else
+        {
+            anim.SetBool("IsWalking", false);
+        }
+
+        rb.linearVelocity = new Vector2(_moveInput * moveSpeed, rb.linearVelocity.y);
+    }
+
+    public void Jump()
+    {
+        if (InputManager.JumpWasPressed && IsGrounded())
+        {
+            //button was pushed this frame
+            isJumping = true;
+            jumpTimeCounter = jumpTime;
+            rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
+
+            anim.SetTrigger("jump");
+        }
+        if (InputManager.JumpIsHeld)
+        {
+            //button is being held
+            if (jumpTimeCounter > 0 && isJumping)
+            {
+                rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
+                jumpTimeCounter -= Time.deltaTime;
+            }
+            
+            else if(jumpTimeCounter == 0)
+            {
+                isFalling = true;
+                isJumping = false;
+            }
+            else
+            {
+                isJumping = false;
+            }
+        }
+        if (InputManager.JumpWasReleased)
+        {
+            //buton was released this frame
+            isJumping = false;
+            isFalling = true;
+        }
+
+        if (!isJumping && CheckForLand())
+        {
+            anim.SetTrigger("land");
+            resetTriggerCoroutine = StartCoroutine(Resetland());
+        }
+
+        DrawGroundCheck();
+    }
+    #endregion
+
+    #region Ground Check
+
+    private bool IsGrounded()
+    {
+        groundHit = Physics2D.BoxCast(coll.bounds.center, coll.bounds.size, 0f, Vector2.down,extraHeight, whatIsGround);
+
+        if (groundHit.collider != null)
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+    }
+
+    private bool CheckForLand()
+    {
+        if (isFalling)
+        {
+            if (IsGrounded())
+            {
+                //player has Landed
+                isFalling = false;
+
+                return true;
+            }
+            else
+            {
+                return false;
+            }
+        }
+        else
+        {
+            return false;
+        }
+
+    }
+
+    private IEnumerator Resetland()
+    {
+        //do stuff
+
+        yield return null;
+
+        anim.ResetTrigger("land");
+    }
+
+    #endregion
+
+    #region TurnChecks
+
+    private void StartDirectionCheck()
+    {
+        if (rLeg.transform.position.x > lLeg.transform.position.x)
+        {
+            isFacingRight = true;
+        }
+        else
+        {
+            isFacingRight = false;
+        }
+    }
+
+    private void TurnCheck()
+    {
+        if(InputManager.Movement.x > 0 && !isFacingRight)
+        {
+            Turn();
+        }
+        else if (InputManager.Movement.x < 0 && isFacingRight)
+        {
+            Turn();
+        }
+    }
+
+    private void Turn()
+    {
+        if (isFacingRight)
+        {
+            Vector3 rotator = new Vector3(transform.rotation.x, 180f, transform.rotation.z);
+            transform.rotation = Quaternion.Euler(rotator);
+            isFacingRight = !isFacingRight;
+        } 
+        else 
+        { 
+            Vector3 rotator = new Vector3(transform.rotation.x, 0f, transform.rotation.z);
+            transform.rotation = Quaternion.Euler(rotator);
+            isFacingRight = !isFacingRight;
+        }
+    }
+    #endregion
+
+
+    #region Debug Functions
+
+    private void DrawGroundCheck()
+    {
+        Color rayColor;
+
+        if (IsGrounded())
+        {
+            rayColor = Color.green;
+        }
+        else
+        {
+            rayColor = Color.red;
+        }
+
+        Debug.DrawRay(coll.bounds.center + new Vector3(coll.bounds.extents.x, 0), Vector2.down * (coll.bounds.extents.y + extraHeight), rayColor);
+        Debug.DrawRay(coll.bounds.center - new Vector3(coll.bounds.extents.x, 0), Vector2.down * (coll.bounds.extents.y + extraHeight), rayColor);
+        Debug.DrawRay(coll.bounds.center - new Vector3(coll.bounds.extents.x, coll.bounds.extents.y + extraHeight), Vector2.right * (coll.bounds.extents.x * 2), rayColor);
+    }
+
+
+    #endregion
+}
