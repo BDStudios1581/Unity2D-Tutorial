@@ -12,6 +12,8 @@ public class EnemyHealth : MonoBehaviour,IDamageable
 
     private HealthBar _healthbar;
 
+    private DamageFlash _damageFlash;
+
     public bool HasTakenDamage { get; set; }
 
     private CinemachineImpulseSource impulseSource;
@@ -25,6 +27,8 @@ public class EnemyHealth : MonoBehaviour,IDamageable
 
 
         _healthbar = GetComponentInChildren<HealthBar>();
+
+        _damageFlash = GetComponent<DamageFlash>();
     }
     public void Damage(float damageAmount)
     {
@@ -41,12 +45,15 @@ public class EnemyHealth : MonoBehaviour,IDamageable
 
 
         //update Health bar
-        _healthbar.UpdateHealthBar(_maxHealth, _currentHealth);
+        // _healthbar.UpdateHealthBar(_maxHealth, _currentHealth);
 
         if (_currentHealth <= 0)
         {
             Die();
         }
+
+        //damage flash effect
+        _damageFlash.CallDamageFlash();
     }
 
     private void Die()

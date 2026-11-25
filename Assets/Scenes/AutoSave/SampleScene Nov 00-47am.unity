@@ -1664,8 +1664,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4026531840
-  m_fontColor: {r: 0, g: 0, b: 0, a: 0.9411765}
+    rgba: 2936012800
+  m_fontColor: {r: 0, g: 0, b: 0, a: 0.6862745}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -1682,8 +1682,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 20
-  m_fontSizeBase: 20
+  m_fontSize: 18
+  m_fontSizeBase: 18
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -2173,6 +2173,7 @@ GameObject:
   - component: {fileID: 863069392}
   - component: {fileID: 863069394}
   - component: {fileID: 863069393}
+  - component: {fileID: 863069395}
   m_Layer: 5
   m_Name: DialogBoxImage
   m_TagString: Untagged
@@ -2239,6 +2240,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 863069391}
   m_CullTransparentMesh: 1
+--- !u!114 &863069395
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 863069391}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42bcb3e168c3d4549ab4290a65114621, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DialougeController
+  _NPCNameText: {fileID: 601194420}
+  _NPCDialougeText: {fileID: 2122585558}
+  _typeSpeed: 10
 --- !u!1 &893530356
 GameObject:
   m_ObjectHideFlags: 0
@@ -3910,7 +3926,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Wriath
   _interactSprite: {fileID: 1099389095}
-  _dialougeText: {fileID: 0}
+  _dialougeText: {fileID: 11400000, guid: 48462ae7cdf98b84e87ce471dc84b87a, type: 2}
+  _dialougeController: {fileID: 863069395}
 --- !u!1 &1429553083
 GameObject:
   m_ObjectHideFlags: 0
@@ -5759,8 +5776,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 17
-  m_fontSizeBase: 17
+  m_fontSize: 12
+  m_fontSizeBase: 12
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
