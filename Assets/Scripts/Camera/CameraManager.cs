@@ -173,8 +173,11 @@ public class CameraManager : MonoBehaviour
             //activate the new Camera
             cameraFromRight.enabled = true;
 
+            Debug.Log(cameraFromRight + "Enabled");
+
             //deactivate  the old Camera
             cameraFromLeft.enabled = false;
+            Debug.Log(cameraFromLeft + "Disabled");
 
             //set the new camera as the current camera
             _currentCamera = cameraFromRight;
@@ -188,9 +191,11 @@ public class CameraManager : MonoBehaviour
         {
             //activate the new Camera
             cameraFromLeft.enabled = true;
+            Debug.Log(cameraFromLeft + "enabled");
 
             //deactivate  the old Camera
             cameraFromRight.enabled = false;
+            Debug.Log(cameraFromLeft + "disabled");
 
             //set the new camera as the current camera
             _currentCamera = cameraFromLeft;
