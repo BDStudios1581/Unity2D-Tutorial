@@ -14,6 +14,9 @@ public class Player : MonoBehaviour
     [SerializeField] private float jumpForce = 5f;
     [SerializeField] private float jumpTime = 0.5f;
 
+    [Header("Falling")]
+    [SerializeField] private float _maxFallSpeed = 5f;
+
     [Header("TurnCheck")]
     [SerializeField] private GameObject lLeg;
     [SerializeField] private GameObject rLeg;
@@ -21,6 +24,9 @@ public class Player : MonoBehaviour
     [Header("Ground Check")]
     [SerializeField] private float extraHeight = 0.25f;
     [SerializeField] private LayerMask whatIsGround;
+
+    [Header("Camera  Stuff")]
+    [SerializeField] private CameraFollowObject _cameraFollowObject;
 
     [HideInInspector] public bool isFacingRight;
 
@@ -42,7 +48,7 @@ public class Player : MonoBehaviour
 
     private Coroutine resetTriggerCoroutine;
 
- 
+    private float _fallSpeedYDampingChangeThreshold;
 
     private void Start()
     {
@@ -53,6 +59,8 @@ public class Player : MonoBehaviour
         StartDirectionCheck();
 
         // Time.timeScale = 0.3f;
+
+        _fallSpeedYDampingChangeThreshold = CameraManager.instance._fallSpeedYDampingChangeThreshold;
     }
 
     private void Update()
@@ -61,12 +69,31 @@ public class Player : MonoBehaviour
         Jump();
 
 
+        //if we are falling past a cetain speed threshold
+        if (rb.linearVelocity.y < _fallSpeedYDampingChangeThreshold && !CameraManager.instance.IsLerpingYDamping && !CameraManager.instance.LerpedFromPlayerFalling)
+        {
+            CameraManager.instance.LerpYDamping(true);
+        }
+
+        //if we are standing still or moving  up 
+        if (rb.linearVelocity.y >= 0f && !CameraManager.instance.IsLerpingYDamping && CameraManager.instance.LerpedFromPlayerFalling)
+        {
+            //reset so it can be called again
+            CameraManager.instance.LerpedFromPlayerFalling = false;
+
+            CameraManager.instance.LerpYDamping(false);
+        }
+
+
         if (InputManager.JumpWasPressed) _jumpPressed = true;
         if (InputManager.JumpWasReleased) _jumpReleased = true;
     }
 
     private void FixedUpdate()
     {
+        //clamp the player's fall speed in the Y (I set a super high upper limit to ensure we can have a fast jump speed if we want)
+        rb.linearVelocity = new Vector3(rb.linearVelocity.x, Mathf.Clamp(rb.linearVelocity.y, -_maxFallSpeed, _maxFallSpeed * 5));
+
         //reset Input bools
         _jumpPressed = false;
         _jumpReleased = false;
@@ -221,12 +248,18 @@ public class Player : MonoBehaviour
             Vector3 rotator = new Vector3(transform.rotation.x, 180f, transform.rotation.z);
             transform.rotation = Quaternion.Euler(rotator);
             isFacingRight = !isFacingRight;
+
+            //turn the camera follow object
+            _cameraFollowObject.CallTurn();
         } 
         else 
         { 
             Vector3 rotator = new Vector3(transform.rotation.x, 0f, transform.rotation.z);
             transform.rotation = Quaternion.Euler(rotator);
             isFacingRight = !isFacingRight;
+
+            //turn the camera follow object
+            _cameraFollowObject.CallTurn();
         }
     }
     #endregion
