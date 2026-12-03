@@ -61,7 +61,7 @@ public class PlayerAimAndShoot : MonoBehaviour
     }
     private void HandleGunShooting()
     {
-        if (Mouse.current.leftButton.isPressed)
+        if (Mouse.current.leftButton.wasPressedThisFrame)
         {
 
             //sapwn bullet

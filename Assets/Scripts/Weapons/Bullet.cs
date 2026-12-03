@@ -15,8 +15,8 @@ public class Bullet : MonoBehaviour
     [SerializeField] private float _normalBulletDamage = 1f;
 
     [Header("Physics Bullet Stats")]
-    [SerializeField] private float _physicsBulletSpeed = 17.5f;
-    [SerializeField] private float _physicsBulletGravity = 3f;
+    public float _physicsBulletSpeed = 17.5f;
+    public float _physicsBulletGravity = 3f;
     [SerializeField] private float _physicsBulletDamage = 2f;
 
     private ObjectPool<Bullet> _pool;

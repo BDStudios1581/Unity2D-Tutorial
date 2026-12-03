@@ -4,6 +4,7 @@ using DG.Tweening;
 using System.Security.Cryptography;
 using System;
 using System.Collections;
+using TMPro;
 
 public class Player : MonoBehaviour
 {
@@ -16,6 +17,10 @@ public class Player : MonoBehaviour
 
     [Header("Falling")]
     [SerializeField] private float _maxFallSpeed = 5f;
+
+    [Header("FastFalling")]
+    [SerializeField] private float fastFallTime = 0.2f;
+    [SerializeField] private AnimationCurve fallVelocityCurve;
 
     [Header("TurnCheck")]
     [SerializeField] private GameObject lLeg;
@@ -42,13 +47,18 @@ public class Player : MonoBehaviour
 
     private bool isJumping;
     private bool isFalling;
+    private bool isFastFalling;
     private float jumpTimeCounter;
 
     private RaycastHit2D groundHit;
 
     private Coroutine resetTriggerCoroutine;
 
+    private Coroutine fastfallTriggerCoroutine;
+
     private float _fallSpeedYDampingChangeThreshold;
+
+    
 
     private void Start()
     {
@@ -94,10 +104,45 @@ public class Player : MonoBehaviour
         //clamp the player's fall speed in the Y (I set a super high upper limit to ensure we can have a fast jump speed if we want)
         rb.linearVelocity = new Vector3(rb.linearVelocity.x, Mathf.Clamp(rb.linearVelocity.y, -_maxFallSpeed, _maxFallSpeed * 5));
 
+        #region FastFalling 
+
+        if (isFastFalling && !IsGrounded() && rb.linearVelocityY < 0f)
+        {
+            // once call the coroutine
+            fastfallTriggerCoroutine = StartCoroutine(FastFallCoroutine());
+        }
+        #endregion
+
         //reset Input bools
         _jumpPressed = false;
         _jumpReleased = false;
     }
+
+
+    #region FastFalling
+    //calling the coroutine 
+    private IEnumerator FastFallCoroutine()
+    {
+        //trigger deactive 
+        isFastFalling = false;
+
+        //during timer accelrate the downward velocity
+        float elapsedTime = 0f;
+
+        while (elapsedTime < fastFallTime)
+        {
+            elapsedTime += Time.deltaTime;
+
+
+            rb.linearVelocityY *= fallVelocityCurve.Evaluate((elapsedTime/fastFallTime));
+
+            yield return null;
+        }
+    }
+    
+
+    #endregion
+
 
     #region Movement Function
     private void Move()
@@ -122,6 +167,9 @@ public class Player : MonoBehaviour
     {
         if (InputManager.JumpWasPressed && IsGrounded())
         {
+            //trigger active
+            isFastFalling = true;
+
             //button was pushed this frame
             isJumping = true;
             jumpTimeCounter = jumpTime;
@@ -153,6 +201,7 @@ public class Player : MonoBehaviour
             //buton was released this frame
             isJumping = false;
             isFalling = true;
+
         }
 
         if (!isJumping && CheckForLand())

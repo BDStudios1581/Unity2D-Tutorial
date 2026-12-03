@@ -29,6 +29,7 @@ public class CameraFollowObject : MonoBehaviour
     {
         //make the cameraFollowObject  follow the player's position
         transform.position = _player.transform.position;
+
     }
 
     public void CallTurn()

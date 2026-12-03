@@ -41,6 +41,13 @@ public class CameraManager : MonoBehaviour
             //set the current active camera
             _currentCamera = _allVirtualCameras[i];
 
+        }
+
+        if (_currentCamera != null)
+        {
+            _currentCamera = _allVirtualCameras[0];
+
+
             //set the framing transposer
             _framingTransposer = _currentCamera.GetCinemachineComponent<CinemachineFramingTransposer>();
         }
@@ -167,17 +174,16 @@ public class CameraManager : MonoBehaviour
 
     public void  SwapCamera(CinemachineVirtualCamera cameraFromLeft,CinemachineVirtualCamera cameraFromRight, Vector2 triggerExitDirection)
     {
+
         //if the current camera is the camera on the left  and our exit direction was  on the right 
         if (_currentCamera == cameraFromLeft && triggerExitDirection.x > 0f)
         {
             //activate the new Camera
             cameraFromRight.enabled = true;
 
-            Debug.Log(cameraFromRight + "Enabled");
 
             //deactivate  the old Camera
             cameraFromLeft.enabled = false;
-            Debug.Log(cameraFromLeft + "Disabled");
 
             //set the new camera as the current camera
             _currentCamera = cameraFromRight;
@@ -191,11 +197,9 @@ public class CameraManager : MonoBehaviour
         {
             //activate the new Camera
             cameraFromLeft.enabled = true;
-            Debug.Log(cameraFromLeft + "enabled");
 
             //deactivate  the old Camera
             cameraFromRight.enabled = false;
-            Debug.Log(cameraFromLeft + "disabled");
 
             //set the new camera as the current camera
             _currentCamera = cameraFromLeft;

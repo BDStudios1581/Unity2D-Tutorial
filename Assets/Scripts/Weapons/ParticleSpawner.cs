@@ -12,7 +12,7 @@ public class ParticleSpawner : MonoBehaviour
     {
           _playerAimAndShoot = GetComponent<PlayerAimAndShoot>();
 
-        _particlepool = new ObjectPool<ParticlePool>(CreateParticle, OnTakeParticlesFromPool, OnReturnParticlesToPool, OnDestroyParticles, true, 1000, 1500); ;
+        _particlepool = new ObjectPool<ParticlePool>(CreateParticle, OnTakeParticlesFromPool, OnReturnParticlesToPool, OnDestroyParticles, true, 1000, 1000); ;
     }
 
     //what to call when there are NO objects in the pool
