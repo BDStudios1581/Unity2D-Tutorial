@@ -1,10 +1,14 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 
 public class UIInputBridge : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 {
-    public enum InputType {  Left, Right, Jump,Attack}
+    public static UIInputBridge Instance;
+
+    public enum InputType {  Left, Right, Jump,Attack , Test , MenuOpen , MenuClose}
     public InputType actionType;
+
 
     public void OnPointerDown(PointerEventData eventData)
     {
@@ -20,23 +24,37 @@ public class UIInputBridge : MonoBehaviour, IPointerDownHandler, IPointerUpHandl
         UpdateState(false);
     }
 
+    public void Awake()
+    {
+        if (Instance == null)
+        {
+            Instance = this;
+        }
+    }
+
     private void UpdateState(bool isPressed)
     {
         switch (actionType)
         {
             case InputType.Left:
-                InputManager.Movement.x = isPressed ? -1f : 0f;
+                InputManager.instance.MoveInput.x = isPressed ? -1f : 0f;
                 break;
             case InputType.Right:
-                InputManager.Movement.x = isPressed ? 1f : 0f;
+                InputManager.instance.MoveInput.x = isPressed ? 1f : 0f;
                 break;
             // ... other cases ...
             case InputType.Jump:
-                InputManager.onUIJumpTrigered(isPressed);
-                InputManager.JumpIsHeld = isPressed; // Direct state control
+                InputManager.instance.UiJumpInput = isPressed ;
+                InputManager.instance.JumpIsPressed = isPressed;
                 break;
             case InputType.Attack:
-                if (isPressed) InputManager.onUIAttackTrigered(isPressed); // Use the Buffer
+                InputManager.instance.UiAttackInput = isPressed;  
+                break;
+            case InputType.MenuOpen:
+                if (isPressed) InputManager.instance.UiMenuOpen = true; 
+                break;
+            case InputType.MenuClose:
+                if (isPressed) InputManager.instance.UiMenuClose = true;
                 break;
         }
     }

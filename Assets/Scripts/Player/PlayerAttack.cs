@@ -31,7 +31,7 @@ public class PlayerAttack : MonoBehaviour
 
     private void Update()
     {
-        if (InputManager.AttackWasPressed && attackTimeCounter >= timeBtwAttack)
+        if (InputManager.instance.AttackInput && attackTimeCounter >= timeBtwAttack)
         {
             //reset the Counter
             attackTimeCounter = 0;

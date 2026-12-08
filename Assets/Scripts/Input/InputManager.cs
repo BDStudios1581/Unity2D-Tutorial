@@ -1,141 +1,264 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using static UnityEngine.EventSystems.StandaloneInputModule;
 
 public class InputManager : MonoBehaviour
 {
-    private PlayerInput _playerInput;
-
-    // New Enum and State
+    public static InputManager instance;
+    public static PlayerInput PlayerInput;
     public enum InputMode { Keyboard, Mobile }
     public InputMode CurrentInputMode = InputMode.Keyboard;
 
-    public static Vector2 Movement;
-    public static bool JumpWasPressed;
-    public static bool JumpIsHeld;
-    public static bool JumpWasReleased;
-    public static bool AttackWasPressed;
 
-    private InputAction _moveAction;
-    private InputAction _jumpAction;
-    private InputAction _attackAction;
+    [HideInInspector] public Vector2 MoveInput;
 
-    // New Buffers for UI
-    private static bool _uiJumpTriggered;
-    private static bool _uiAttackTriggered;
+    [HideInInspector] public bool JumpWasPressed;
 
-    public static void onUIAttackTrigered(bool started)
-    {
-        if (started)
-        { AttackWasPressed = true; }
-        else { AttackWasPressed = false; }
-    }
+    [HideInInspector] public bool JumpIsPressed;
 
-    public static void onUIJumpTrigered(bool started)
-    {
-        if (started)
-        { JumpWasPressed = true; JumpWasReleased = false; }
-        else { JumpWasPressed = false; JumpWasReleased = true; }
-    }
+    [HideInInspector] public bool JumpWasReleased;
+
+    [HideInInspector] public bool AttackInput;
+
+    [HideInInspector] public bool MenuOpenInput;
+
+    [HideInInspector]public bool MenuCloseInput;
+
+
+    public InputAction MoveInputAction;
+    public InputAction JumpInputAction;
+    public InputAction AttackInputAction;
+    public InputAction MenuOpenAction;
+    public InputAction MenuCloseAction;
+
+
+    public bool UiJumpInput;
+    public bool UiAttackInput;
+    public bool UiMenuOpen;
+    public bool UiMenuClose;
+
+
+    #region UI
+    //public static void onUIJumpTrigered(bool started)
+    //{
+    //    if (started)
+    //    { JumpWasPressed = true; JumpWasReleased = false; }
+    //    else { JumpWasPressed = false; JumpWasReleased = true; }
+    //}
+    //public static void onUITestTrigered(bool started)
+    //{
+    //    if (started)
+    //    { TestWasPressed = true; }
+    //    else { TestWasPressed = false; }
+    //}
+
+    //public static void onUIAttackTrigered(bool started)
+    //{
+    //    if (started)
+    //    { AttackWasPressed = true; }
+    //    else { AttackWasPressed = false; }
+    //}
+
+    //public static void onUIMenuOpenCloseTrigered(bool started)
+    //{
+    //    if (started)
+    //    { MenuOpenInput = true; }
+    //    else { MenuOpenInput = false; }
+    //}
+
+    #endregion
+
 
     private void Awake()
     {
         // 1. Get the component first
-        _playerInput = GetComponent<PlayerInput>();
+        PlayerInput = GetComponent<PlayerInput>();
+
+        if (instance == null)
+        {
+            instance = this;
+        }
+
 
         // 2. Cache actions immediately
-        _moveAction = _playerInput.actions["Move"];
-        _jumpAction = _playerInput.actions["Jump"];
+        MoveInputAction = PlayerInput.actions["Movement"];
+        JumpInputAction = PlayerInput.actions["Jump"];
+        AttackInputAction = PlayerInput.actions["Attack"];
 
-        _attackAction = _playerInput.actions["Attack"];
+        MenuOpenAction = PlayerInput.actions["MenuOpen"];
+        MenuCloseAction = PlayerInput.actions["MenuClose"];
     }
+
+    //private void OnEnable()
+    //{
+    //    // Now _jumpAction is NOT null
+    //    _jumpAction.started += OnJumpTriggered;
+    //    _jumpAction.canceled += OnJumpTriggered;
+    //    _testAction.started += OnTestTriggered;
+    //    _testAction.canceled += OnTestTriggered;
+    //    _attackAction.started += OnAttackTriggered;
+    //    _attackAction.canceled += OnAttackTriggered;
+    //    _menuOpenAction.started += OnMenuOpenTriggered;
+    //    _menuOpenAction.canceled += OnMenuOpenTriggered;
+    //    _menuOpenAction.started += OnMenuCloseTriggered;
+    //    _menuOpenAction.canceled += OnMenuCloseTriggered;
+    //}
 
     private void OnEnable()
     {
-        // Now _jumpAction is NOT null
-        _jumpAction.started += OnJumpTriggered;
-        _jumpAction.canceled += OnJumpTriggered;
-
-        _attackAction.started += OnAttackTriggered;
-        _attackAction.canceled += OnAttackTriggered;
+        MoveInputAction.Enable();
+        JumpInputAction.Enable();
+        AttackInputAction.Enable();
+        MenuOpenAction.Enable();
+        MenuCloseAction.Enable();
     }
 
     private void OnDisable()
     {
-        _jumpAction.started -= OnJumpTriggered;
-        _jumpAction.canceled -= OnJumpTriggered;
-
-        _attackAction.started -= OnAttackTriggered;
-        _attackAction.canceled -= OnAttackTriggered;
+        MoveInputAction.Disable();
+        JumpInputAction.Disable();
+        AttackInputAction.Disable();
+        MenuOpenAction.Disable();
+        MenuCloseAction.Disable();
     }
+
 
     private void Update()
     {
-        // Fix: If we are in Mobile Mode, we skip the Keyboard polling entirely.
-        // This prevents the Keyboard check (which is 'false') from overwriting the UI 'true'.
         if (CurrentInputMode == InputMode.Mobile)
         {
-            if (_uiJumpTriggered)
+            //TOUCHSCREEN Logic
+
+            if (UiJumpInput)
             {
                 JumpWasPressed = true;
-                _uiJumpTriggered = false;
+                UiJumpInput = false;
             }
 
-            if (_uiAttackTriggered)
+            if (UiAttackInput)
             {
-                AttackWasPressed = true;
-                _uiAttackTriggered = false;
+                AttackInput = true;
+                UiAttackInput = false;
             }
 
-            return; // CRITICAL: Stop here so Keyboard logic doesn't run.
+            if (UiMenuOpen)
+            {
+                MenuOpenInput = true;
+                UiMenuOpen = false;
+            }
+
+            if (UiMenuClose)
+            {
+                MenuCloseInput = true;
+                UiMenuClose = false;
+            }
+
+            return;
         }
 
-        // Keyboard Mode Only
-        Movement = _moveAction.ReadValue<Vector2>();
-        JumpIsHeld = _jumpAction.IsPressed();
+        // KEYBOARD LOGIC
 
-        if (_jumpAction.WasPressedThisFrame())
-            JumpWasPressed = true; 
-        if (_jumpAction.WasReleasedThisFrame())
-            JumpWasReleased = true; 
+        MoveInput = MoveInputAction.ReadValue<Vector2>();
+        JumpIsPressed = JumpInputAction.IsPressed();
+
+        JumpWasPressed = JumpInputAction.WasPressedThisFrame();
+        JumpWasReleased = JumpInputAction.WasReleasedThisFrame();
+        AttackInput = AttackInputAction.WasPressedThisFrame();
+
+        MenuOpenInput = MenuOpenAction.WasPressedThisFrame();
+        MenuCloseInput = MenuCloseAction.WasPressedThisFrame();
     }
-
 
     private void LateUpdate()
     {
-        // IMPORTANT: Reset the "WasPressed" state at the end of the frame
-        // otherwise, your player will jump forever!
         JumpWasPressed = false;
         JumpWasReleased = false;
-        AttackWasPressed = false;
-    }
-    private void OnJumpTriggered(InputAction.CallbackContext context)
-    {
-        // Check the phase of the action
-        string phase = context.phase.ToString();
-        // Debug.Log($"Jump Action Phase: {phase}");
-
-        if (context.started)
-        {
-            JumpWasPressed = true;
-            JumpWasReleased = false;
-        }
-        else if (context.canceled)
-        {
-            JumpWasPressed = false;
-            JumpWasReleased = true;
-        }
+        AttackInput = false;
+        MenuOpenInput = false;
+        MenuCloseInput = false;
     }
 
-    private void OnAttackTriggered(InputAction.CallbackContext context)
-    {
-        if (context.started)
-        {
-            AttackWasPressed = true;
-        }
-        if (context.canceled)
-        {
-            AttackWasPressed = false;
-        }
-    }
+    //private void OnDisable()
+    //{
+    //    _jumpAction.started -= OnJumpTriggered;
+    //    _jumpAction.canceled -= OnJumpTriggered;
+    //    _testAction.started -= OnTestTriggered;
+    //    _testAction.canceled -= OnTestTriggered;
+    //    _attackAction.started -= OnAttackTriggered;
+    //    _attackAction.canceled -= OnAttackTriggered;
+    //    _menuOpenAction.started -= OnMenuOpenTriggered;
+    //    _menuOpenAction.canceled -= OnMenuOpenTriggered;
+    //    _menuCloseAction.started -= OnMenuCloseTriggered;
+    //    _menuCloseAction.canceled -= OnMenuCloseTriggered;
+    //}
+
+
+
+
+    //private void OnAttackTriggered(InputAction.CallbackContext context)
+    //{
+    //    if (context.started)
+    //    {
+    //        AttackWasPressed = true;
+    //    }
+    //    if (context.canceled)
+    //    {
+    //        AttackWasPressed = false;
+    //    }
+    //}
+    //private void OnJumpTriggered(InputAction.CallbackContext context)
+    //{
+    //    // Check the phase of the action
+    //    string phase = context.phase.ToString();
+    //    // Debug.Log($"Jump Action Phase: {phase}");
+
+    //    if (context.started)
+    //    {
+    //        JumpWasPressed = true;
+    //        JumpWasReleased = false;
+    //    }
+    //    else if (context.canceled)
+    //    {
+    //        JumpWasPressed = false;
+    //        JumpWasReleased = true;
+    //    }
+    //}
+
+    //private void OnTestTriggered(InputAction.CallbackContext context)
+    //{
+    //    if (context.started)
+    //    {
+    //        TestWasPressed = true;
+    //    }
+    //    if (context.canceled)
+    //    {
+    //        TestWasPressed = false;
+    //    }
+    //}
+    //private void OnMenuOpenTriggered(InputAction.CallbackContext context)
+    //{
+    //    if (context.started)
+    //    {
+    //        MenuOpenInput = true;
+    //    }
+    //    if (context.canceled)
+    //    {
+    //        MenuOpenInput = false;
+    //    }
+    //}
+
+    //private void OnMenuCloseTriggered(InputAction.CallbackContext context)
+    //{
+    //    if (context.started)
+    //    {
+    //        MenuCloseInput = true;
+    //    }
+    //    if (context.canceled)
+    //    {
+    //        MenuCloseInput = false;
+    //    }
+    //}
+
+
 }

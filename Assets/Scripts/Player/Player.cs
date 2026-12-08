@@ -43,7 +43,7 @@ public class Player : MonoBehaviour
     //Input
     private float _moveInput;
     private bool _jumpPressed;
-    private bool _jumpReleased;
+    private bool _JumpReleased;
 
     private bool isJumping;
     private bool isFalling;
@@ -95,14 +95,14 @@ public class Player : MonoBehaviour
         }
 
 
-        if (InputManager.JumpWasPressed) _jumpPressed = true;
-        if (InputManager.JumpWasReleased) _jumpReleased = true;
+        if (InputManager.instance.JumpWasPressed) _jumpPressed = true;
+        if (InputManager.instance.JumpWasReleased) _JumpReleased = true;
     }
 
     private void FixedUpdate()
     {
         //clamp the player's fall speed in the Y (I set a super high upper limit to ensure we can have a fast jump speed if we want)
-        rb.linearVelocity = new Vector3(rb.linearVelocity.x, Mathf.Clamp(rb.linearVelocity.y, -_maxFallSpeed, _maxFallSpeed * 5));
+        rb.linearVelocity = new Vector3(rb.linearVelocity.x, Mathf.Clamp(rb.linearVelocity.y, -_maxFallSpeed, _maxFallSpeed ));
 
         #region FastFalling 
 
@@ -115,7 +115,7 @@ public class Player : MonoBehaviour
 
         //reset Input bools
         _jumpPressed = false;
-        _jumpReleased = false;
+        _JumpReleased = false;
     }
 
 
@@ -148,7 +148,7 @@ public class Player : MonoBehaviour
     private void Move()
     {
         //NEW
-        _moveInput = InputManager.Movement.x;
+        _moveInput = InputManager.instance.MoveInput.x;
 
         if (_moveInput >0 || _moveInput <0)
         {
@@ -165,7 +165,7 @@ public class Player : MonoBehaviour
 
     public void Jump()
     {
-        if (InputManager.JumpWasPressed && IsGrounded())
+        if (InputManager.instance.JumpWasPressed && IsGrounded())
         {
             //trigger active
             isFastFalling = true;
@@ -177,7 +177,7 @@ public class Player : MonoBehaviour
 
             anim.SetTrigger("jump");
         }
-        if (InputManager.JumpIsHeld)
+        if (InputManager.instance.JumpIsPressed)
         {
             //button is being held
             if (jumpTimeCounter > 0 && isJumping)
@@ -196,7 +196,7 @@ public class Player : MonoBehaviour
                 isJumping = false;
             }
         }
-        if (InputManager.JumpWasReleased)
+        if (InputManager.instance.JumpWasReleased)
         {
             //buton was released this frame
             isJumping = false;
@@ -280,11 +280,11 @@ public class Player : MonoBehaviour
 
     private void TurnCheck()
     {
-        if(InputManager.Movement.x > 0 && !isFacingRight)
+        if(InputManager.instance.MoveInput.x > 0 && !isFacingRight)
         {
             Turn();
         }
-        else if (InputManager.Movement.x < 0 && isFacingRight)
+        else if (InputManager.instance.MoveInput.x < 0 && isFacingRight)
         {
             Turn();
         }
